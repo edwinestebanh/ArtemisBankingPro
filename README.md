@@ -89,8 +89,9 @@ Con la contrasena configurada en Seed:Password.
 dotnet test
 ```
 
-Resultado verificado durante el desarrollo: 33 pruebas exitosas.
+Resultado verificado durante el desarrollo: 71 pruebas exitosas.
 
 Las credenciales privadas y la base de datos local no se incluyen en el repositorio.
+
 
 
