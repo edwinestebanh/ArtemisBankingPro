@@ -1,0 +1,18 @@
+@model WebApp.Models.PortalModel
+@{ ViewData["Title"] = Model.Cashier ? "Cajero" : "Cliente"; }
+<div class="bg-dark text-white p-4 rounded-4 mb-4"><small>PORTAL @ViewData["Title"]</small><h1>Bienvenido, @User.Identity?.Name</h1><p class="mb-0">Artemis Banking Pro</p></div>
+<div class="row g-3 mb-4">
+@foreach(var item in Model.Stats){<div class="col-md-4"><div class="card border-0 shadow-sm p-3"><small>@item.Key</small><h3 class="text-primary">@item.Value</h3></div></div>}
+</div>
+<div class="d-flex flex-wrap gap-2 mb-4">
+@foreach(var kind in (Model.Cashier ? Persistence.OperationService.CashierKinds : Persistence.OperationService.ClientKinds)){<a class="btn btn-outline-primary" asp-action="Form" asp-route-kind="@kind">@kind</a>}
+@if(!Model.Cashier){<a class="btn btn-outline-primary" asp-action="Beneficiaries">Beneficiarios</a>}
+</div>
+@if(!Model.Cashier){
+<h3>Cuentas de ahorro</h3><div class="row g-3 mb-4">
+@foreach(var a in Model.Accounts){<div class="col-md-4"><div class="card border-0 shadow-sm p-3"><small>@(a.IsMain ? "Principal" : "Secundaria") - @a.Number</small><h3>RD$ @a.Balance.ToString("N2")</h3><a asp-action="Detail" asp-route-type="account" asp-route-id="@a.Id">Ver movimientos</a></div></div>}
+</div><h3>Prestamos</h3><div class="row g-3 mb-4">
+@foreach(var a in Model.Loans){<div class="col-md-4"><div class="card border-0 shadow-sm p-3"><small>@a.Number</small><h3>RD$ @a.Debt.ToString("N2")</h3><small>Cuota: RD$ @a.MonthlyPayment.ToString("N2")</small><a asp-action="Detail" asp-route-type="loan" asp-route-id="@a.Id">Ver cuotas</a></div></div>}
+</div><h3>Tarjetas de credito</h3><div class="row g-3">
+@foreach(var a in Model.Cards){<div class="col-md-4"><div class="card border-0 shadow-sm p-3"><small>**** @(a.Number[^4..])</small><h3>RD$ @((a.Limit-a.Debt).ToString("N2"))</h3><small>Deuda: RD$ @a.Debt.ToString("N2")</small><a asp-action="Detail" asp-route-type="card" asp-route-id="@a.Id">Ver consumos</a></div></div>}
+</div>}

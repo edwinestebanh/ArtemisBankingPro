@@ -1,0 +1,4 @@
+body { min-height: 100vh; font-family: system-ui, sans-serif; }
+.btn-primary { background: #1746a2; border-color: #1746a2; }
+.form-control { border-radius: .6rem; padding: .7rem; }
+.navbar { min-height: 66px; }

@@ -1,0 +1,28 @@
+@model WebApp.Models.PortalModel
+@{ ViewData["Title"] = Model.Form.Kind; var kind = Model.Form.Kind; }
+<h2>@kind</h2>
+<form asp-action="Preview" method="post" class="card p-4 shadow-sm border-0" style="max-width:700px">
+<input type="hidden" name="Kind" value="@kind" />
+@if(kind != "Deposito" && kind != "Avance"){
+<label class="form-label">Cuenta origen</label>
+@if(Model.Cashier){<input class="form-control mb-3" name="Source" required maxlength="9" pattern="[0-9]{9}" />}
+else{<select class="form-select mb-3" name="Source" required><option value="">Seleccione</option>@foreach(var a in Model.Accounts){<option value="@a.Number">@a.Number - RD$ @a.Balance.ToString("N2")</option>}</select>}
+}
+@if(kind is "Deposito" or "Express" or "Terceros" or "Beneficiario" or "Transferencia" or "Avance"){
+<label class="form-label">Cuenta destino</label>
+@if(kind == "Beneficiario"){
+<select class="form-select mb-3" name="Target" required><option value="">Seleccione</option>@foreach(var b in Model.Beneficiaries.Where(x=>x.Account.IsActive)){<option value="@b.Account.Number">@b.Account.Number - @Model.Names.GetValueOrDefault(b.Account.UserId)</option>}</select>
+}else if(kind is "Transferencia" or "Avance"){
+<select class="form-select mb-3" name="Target" required><option value="">Seleccione</option>@foreach(var a in Model.Accounts){<option value="@a.Number">@a.Number - RD$ @a.Balance.ToString("N2")</option>}</select>
+}else{<input class="form-control mb-3" name="Target" required maxlength="9" pattern="[0-9]{9}" />}
+}
+@if(kind is "Avance" or "Pago tarjeta"){
+<label class="form-label">Tarjeta de credito</label><select class="form-select mb-3" name="Product" required><option value="">Seleccione</option>@foreach(var a in Model.Cards){<option value="@a.Id">**** @(a.Number[^4..]) - @Model.Names.GetValueOrDefault(a.UserId) - @(kind == "Avance" ? "Disponible" : "Deuda") RD$ @((kind == "Avance" ? a.Limit-a.Debt : a.Debt).ToString("N2"))</option>}</select>
+}
+@if(kind == "Pago prestamo"){
+<label class="form-label">Prestamo</label><select class="form-select mb-3" name="Product" required><option value="">Seleccione</option>@foreach(var a in Model.Loans){<option value="@a.Id">@a.Number - @Model.Names.GetValueOrDefault(a.UserId) - RD$ @a.Debt.ToString("N2")</option>}</select>
+}
+<label class="form-label">Monto RD$</label><input class="form-control mb-3" name="Amount" type="number" min="0.01" max="1000000000" step="0.01" required />
+@if(kind == "Avance"){<p class="text-muted">Interes: 6.25% adicional al monto solicitado.</p>}
+<div class="d-flex gap-2"><button class="btn btn-primary">Continuar</button><a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a></div>
+</form>

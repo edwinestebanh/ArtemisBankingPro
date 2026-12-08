@@ -1,0 +1,2 @@
+@model string
+<div class="card p-4 mx-auto" style="max-width:480px"><h3>Nueva contrasena</h3><form asp-action="Reset" method="post"><input name="token" value="@Model" type="hidden"/><label class="form-label">Contrasena</label><input name="password" required type="password" class="form-control mb-3"/><label class="form-label">Confirmar contrasena</label><input name="confirm" required type="password" class="form-control mb-3"/><button class="btn btn-primary">Restablecer contrasena</button></form></div>

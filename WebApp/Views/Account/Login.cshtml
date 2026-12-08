@@ -1,0 +1,29 @@
+@model WebApp.Models.LoginModel
+@{
+    ViewData["Title"] = "Iniciar sesion";
+}
+<div class="row justify-content-center py-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-primary fw-bold mb-2">ARTEMIS BANKING PRO</div>
+                <h2 class="mb-4">Iniciar sesion</h2>
+                @if (ViewBag.Message != null)
+                {
+                    <div class="alert alert-warning">@ViewBag.Message</div>
+                }
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <label asp-for="UserName" class="form-label">Nombre de usuario</label>
+                    <input asp-for="UserName" class="form-control mb-1" autocomplete="username" />
+                    <span asp-validation-for="UserName" class="text-danger"></span>
+                    <label asp-for="Password" class="form-label mt-3">Contrasena</label>
+                    <input asp-for="Password" type="password" class="form-control mb-1" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                    <button class="btn btn-primary w-100 mt-4" type="submit">Iniciar sesion</button>
+                </form>
+                <a asp-action="RequestReset" class="d-block text-center mt-3">Restablecer contrasena</a>
+            </div>
+        </div>
+    </div>
+</div>

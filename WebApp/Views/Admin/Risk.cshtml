@@ -1,0 +1,7 @@
+@model WebApp.Models.ProductForm
+<h2>Advertencia de riesgo</h2>
+<div class="alert alert-warning">El cliente se considera de alto riesgo o la deuda proyectada supera el promedio del sistema.</div>
+<form asp-action="LoanCreate" method="post">
+<input asp-for="ClientId" type="hidden"/><input asp-for="Amount" type="hidden"/><input asp-for="Rate" type="hidden"/><input asp-for="Months" type="hidden"/><input type="hidden" name="Confirm" value="true"/>
+<button class="btn btn-primary">Confirmar asignacion</button> <a asp-action="Index" asp-route-module="loans" class="btn btn-outline-secondary">Cancelar</a>
+</form>

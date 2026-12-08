@@ -1,0 +1,3 @@
+@model WebApp.Models.PortalDetail
+@{ ViewData["Title"] = "Detalles"; }
+<h2>@Model.Title</h2><div class="table-responsive"><table class="table bg-white"><thead><tr>@foreach(var h in Model.Headers){<th>@h</th>}</tr></thead><tbody>@foreach(var row in Model.Rows){<tr>@foreach(var value in row){<td>@value</td>}</tr>}@if(Model.Rows.Count==0){<tr><td colspan="@Model.Headers.Length" class="text-center">No hay registros.</td></tr>}</tbody></table></div><a class="btn btn-outline-secondary" asp-action="Index">Volver</a>

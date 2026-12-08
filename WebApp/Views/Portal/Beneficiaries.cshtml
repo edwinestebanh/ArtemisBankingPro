@@ -1,0 +1,6 @@
+@model WebApp.Models.PortalModel
+@{ ViewData["Title"] = "Beneficiarios"; }
+<h2>Beneficiarios</h2><form asp-action="Add" method="post" class="d-flex gap-2 my-3"><input class="form-control" name="number" placeholder="Numero de cuenta" required maxlength="9" pattern="[0-9]{9}" /><button class="btn btn-primary">Agregar</button></form>
+<table class="table bg-white"><thead><tr><th>Cuenta</th><th>Titular</th><th>Estado</th><th>Accion</th></tr></thead><tbody>
+@foreach(var b in Model.Beneficiaries){<tr><td>@b.Account.Number</td><td>@Model.Names.GetValueOrDefault(b.Account.UserId)</td><td>@(b.Account.IsActive ? "Activa" : "Cancelada")</td><td><form asp-action="Remove" method="post"><input type="hidden" name="id" value="@b.Id"/><button class="btn btn-outline-danger btn-sm">Eliminar</button></form></td></tr>}
+</tbody></table><a class="btn btn-outline-secondary" asp-action="Index">Volver</a>

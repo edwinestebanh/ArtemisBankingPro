@@ -1,0 +1,9 @@
+@model Dictionary<string,string>
+@{ViewData["Title"] = "Administrador";}
+<div class="rounded-4 bg-dark text-white p-4 mb-4"><div class="text-uppercase small opacity-75">Portal administrador</div><h1>Bienvenido, @User.Identity?.Name</h1><p class="mb-0">Panel de control de Artemis Banking Pro</p></div>
+<div class="row g-3 mb-4">
+@foreach(var item in Model){<div class="col-6 col-md-4 col-lg-3"><div class="card shadow-sm border-0 h-100"><div class="card-body"><div class="text-muted small">@item.Key</div><div class="fs-3 fw-bold text-primary">@item.Value</div></div></div></div>}
+</div>
+<div class="row g-3">
+@foreach(var item in new[] { ("users","Usuarios"),("accounts","Cuentas de ahorro"),("loans","Prestamos"),("cards","Tarjetas de credito") }){<div class="col-6 col-lg-3"><a asp-controller="Admin" asp-action="Index" asp-route-module="@item.Item1" class="btn btn-outline-primary w-100 py-3">@item.Item2</a></div>}
+</div>

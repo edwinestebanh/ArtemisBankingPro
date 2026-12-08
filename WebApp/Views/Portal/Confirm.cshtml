@@ -1,0 +1,5 @@
+@model Application.Models.Operation
+@{ ViewData["Title"] = "Confirmar operacion"; }
+<div class="card p-4 shadow-sm border-0" style="max-width:650px"><h2>Confirmar operacion</h2><p>Esta seguro de que desea realizar esta operacion?</p><p><strong>@Model.Kind</strong> - RD$ @Model.Amount.ToString("N2")</p><p>@ViewBag.Description</p>
+@if(Model.Kind == "Avance"){<p>Total a cargar: RD$ @((Model.Amount + Application.Services.LoanMath.Money(Model.Amount*0.0625m)).ToString("N2"))</p>}
+<form asp-action="Execute" method="post"><input type="hidden" asp-for="Kind"/><input type="hidden" asp-for="Source"/><input type="hidden" asp-for="Target"/><input type="hidden" asp-for="Product"/><input type="hidden" asp-for="Amount"/><button class="btn btn-primary">Confirmar</button> <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a></form></div>

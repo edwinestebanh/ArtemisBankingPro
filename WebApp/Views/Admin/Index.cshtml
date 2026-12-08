@@ -1,0 +1,59 @@
+@model WebApp.Models.AdminModel
+@{ ViewData["Title"] = Model.Title; }
+<div class="d-flex justify-content-between align-items-center mb-3"><h2>@Model.Title</h2><a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Volver</a></div>
+@if (Model.Module == "users")
+{
+    <a asp-action="UserForm" class="btn btn-primary mb-3">Crear usuario</a>
+}
+else
+{
+    <details class="card p-3 mb-4">
+        <summary class="fw-bold">Asignar producto</summary>
+        <form method="post" asp-action="@(Model.Module == "accounts" ? "AccountCreate" : Model.Module == "loans" ? "LoanCreate" : "CardCreate")" class="row g-3 mt-1">
+            <div class="col-md-5"><label class="form-label">Cliente activo</label><select name="ClientId" class="form-select" required><option value="">Seleccione</option>@foreach (var c in Model.Clients) { <option value="@c.Id">@c.Name</option> }</select></div>
+            <div class="col-md-3"><label class="form-label">@(Model.Module == "accounts" ? "Balance inicial" : Model.Module == "loans" ? "Monto a prestar" : "Limite de credito")</label><input name="Amount" type="number" min="0" step="0.01" value="0" required class="form-control" /></div>
+            @if (Model.Module == "loans")
+            {
+                <div class="col-md-2"><label class="form-label">Tasa anual %</label><input name="Rate" type="number" min="0" step="0.01" required class="form-control" /></div>
+                <div class="col-md-2"><label class="form-label">Meses</label><select name="Months" class="form-select">@for (int i = 6; i <= 60; i += 6) { <option value="@i">@i</option> }</select></div>
+            }
+            <div><button class="btn btn-primary">Asignar</button></div>
+        </form>
+    </details>
+}
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <input type="hidden" name="module" value="@Model.Module" />
+    <div class="col-md-4"><input name="search" value="@Model.Search" placeholder="Buscar por cedula" class="form-control" /></div>
+    <div class="col-md-3"><select name="filter" class="form-select">
+        <option value="all" selected="@(Model.Filter == "all")">Todos</option>
+        @if (Model.Module == "users") { foreach (var role in new[] { "Administrador", "Cajero", "Cliente" }) { <option value="@role" selected="@(Model.Filter == role)">@role</option> } }
+        else { <option value="active" selected="@(Model.Filter == "active")">Activos</option><option value="inactive" selected="@(Model.Filter == "inactive")">Inactivos</option> }
+    </select></div>
+    @if (Model.Module == "accounts") { <div class="col-md-3"><select name="type" class="form-select"><option value="all" selected="@(Model.Type == "all")">Todos los tipos</option><option value="main" selected="@(Model.Type == "main")">Principal</option><option value="secondary" selected="@(Model.Type == "secondary")">Secundaria</option></select></div> }
+    <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+<div class="card shadow-sm border-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr>@foreach(var h in Model.Headers){<th>@h</th>}<th>Acciones</th></tr></thead><tbody>
+@foreach(var row in Model.Rows)
+{
+    <tr>@foreach(var v in row.Values){<td>@v</td>}<td>
+    <div class="d-flex gap-2 flex-wrap">
+    @if (Model.Module == "users")
+    {
+        if(row.CanEdit){<a asp-action="UserForm" asp-route-id="@row.Id" class="btn btn-sm btn-outline-primary">Editar</a>}
+        if(row.CanCancel){<form asp-action="Status" method="post" onsubmit="return confirm('Cambiar estado?')"><input type="hidden" name="id" value="@row.Id"/><button class="btn btn-sm btn-outline-secondary">@(row.Active ? "Inactivar" : "Activar")</button></form>}
+    }
+    else
+    {
+        <a asp-action="Detail" asp-route-module="@Model.Module" asp-route-id="@row.Id" class="btn btn-sm btn-outline-primary">Detalles</a>
+        @if(row.CanEdit){<form asp-action="@(Model.Module == "loans" ? "LoanRate" : "CardLimit")" method="post" class="d-flex gap-1"><input type="hidden" name="id" value="@row.Id"/><input type="number" name="value" min="0" step="0.01" required class="form-control form-control-sm" style="width:100px" aria-label="Nuevo valor"/><button class="btn btn-sm btn-outline-secondary">@(Model.Module == "loans" ? "Tasa" : "Limite")</button></form>}
+        @if(row.CanCancel){<form asp-action="@(Model.Module == "accounts" ? "AccountCancel" : "CardCancel")" method="post" onsubmit="return confirm('Cancelar producto?')"><input type="hidden" name="id" value="@row.Id"/><button class="btn btn-sm btn-outline-danger">Cancelar</button></form>}
+    }
+    </div></td></tr>
+}
+@if(Model.Rows.Count == 0){<tr><td colspan="@(Model.Headers.Length + 1)" class="text-center text-muted p-4">No hay registros.</td></tr>}
+</tbody></table></div></div>
+<div class="d-flex gap-2 align-items-center mt-3">
+@if(Model.Page > 1){<a asp-route-module="@Model.Module" asp-route-page="@(Model.Page-1)" asp-route-search="@Model.Search" asp-route-filter="@Model.Filter" asp-route-type="@Model.Type" class="btn btn-outline-secondary btn-sm">Anterior</a>}
+<span>Pagina @Model.Page de @Model.Pages</span>
+@if(Model.Page < Model.Pages){<a asp-route-module="@Model.Module" asp-route-page="@(Model.Page+1)" asp-route-search="@Model.Search" asp-route-filter="@Model.Filter" asp-route-type="@Model.Type" class="btn btn-outline-secondary btn-sm">Siguiente</a>}
+</div>

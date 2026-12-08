@@ -1,0 +1,18 @@
+@model WebApp.Models.UserForm
+@{ ViewData["Title"] = Model.Id == null ? "Crear usuario" : "Editar usuario"; }
+<h2>@ViewData["Title"]</h2>
+<form asp-action="UserForm" method="post" class="card border-0 shadow-sm p-4 row g-3">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input asp-for="Id" type="hidden" />
+    <div class="col-md-6"><label class="form-label">Nombre</label><input asp-for="First" required class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">Apellido</label><input asp-for="Last" required class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">Cedula</label><input asp-for="Document" required class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">Correo</label><input asp-for="Email" type="email" required class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">Nombre de usuario</label><input asp-for="Name" required class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">Rol</label>@if(Model.Id == null){<select asp-for="Role" class="form-select" id="role"><option>Cliente</option><option>Administrador</option><option>Cajero</option></select>}else{<input asp-for="Role" readonly class="form-control" id="role" />}</div>
+    <div class="col-md-6"><label class="form-label">Contrasena</label><input asp-for="Password" type="password" required="@(Model.Id == null)" class="form-control" /></div>
+    <div class="col-md-6"><label class="form-label">Confirmar contrasena</label><input asp-for="Confirm" type="password" required="@(Model.Id == null)" class="form-control" /></div>
+    <div class="col-md-6" id="amountBox"><label class="form-label">@(Model.Id == null ? "Monto inicial" : "Monto adicional")</label><input asp-for="Amount" type="number" min="0" step="0.01" class="form-control" /></div>
+    <div><button class="btn btn-primary">Guardar</button> <a asp-action="Index" asp-route-module="users" class="btn btn-outline-secondary">Cancelar</a></div>
+</form>
+<script>const role = document.getElementById('role'); const amountBox = document.getElementById('amountBox'); function updateAmount(){amountBox.hidden = role.value !== 'Cliente'; if(amountBox.hidden) document.getElementById('Amount').value = 0;} role.addEventListener('change',updateAmount); updateAmount();</script>

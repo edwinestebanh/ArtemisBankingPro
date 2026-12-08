@@ -1,0 +1,9 @@
+@model string
+@{
+    ViewData["Title"] = "Home";
+}
+<div class="rounded-4 bg-dark text-white p-5 mt-4">
+    <div class="text-uppercase small opacity-75">Portal @Model</div>
+    <h1 class="mt-2">Bienvenido, @User.Identity?.Name</h1>
+    <p class="mb-0">Artemis Banking Pro</p>
+</div>
