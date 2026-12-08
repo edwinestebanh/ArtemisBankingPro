@@ -49,6 +49,7 @@ builder.Services.AddSwaggerGen(options=>
     options.AddSecurityDefinition("Bearer",new OpenApiSecurityScheme{Type=SecuritySchemeType.Http,Scheme="bearer",BearerFormat="JWT",Description="Ingrese el JWT obtenido en /account/login"});
     options.AddSecurityRequirement(new OpenApiSecurityRequirement{{new OpenApiSecurityScheme{Reference=new OpenApiReference{Type=ReferenceType.SecurityScheme,Id="Bearer"}},Array.Empty<string>()}});
 });
+builder.Services.AddAutoMapper(cfg => { cfg.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"]; }, typeof(Application.Models.BankProfile));
 var app=builder.Build();
 app.UseExceptionHandler();app.UseStatusCodePages();app.UseSerilogRequestLogging();
 if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();using var scope=app.Services.CreateScope();var db=scope.ServiceProvider.GetRequiredService<BankDb>();await db.Database.MigrateAsync();var password=app.Configuration["Seed:Password"];if(!string.IsNullOrWhiteSpace(password))await Seed.Run(scope.ServiceProvider,password);}

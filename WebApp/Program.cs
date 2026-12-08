@@ -28,6 +28,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<Application.Interfaces.IEmail, Infrastructure.Email>();
 builder.Services.AddScoped<BankService>();
 builder.Services.AddScoped<OperationService>();
+builder.Services.AddAutoMapper(cfg => { cfg.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"]; }, typeof(Application.Models.BankProfile), typeof(WebApp.Models.WebProfile));
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

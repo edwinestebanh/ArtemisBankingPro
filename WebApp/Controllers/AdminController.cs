@@ -9,7 +9,7 @@ using WebApp.Models;
 namespace WebApp.Controllers;
 
 [Authorize(Roles = "Administrador")]
-public class AdminController(BankDb db, UserManager<User> users, BankService bank) : Controller
+public class AdminController(AutoMapper.IMapper mapper, BankDb db, UserManager<User> users, BankService bank) : Controller
 {
     private string Actor => users.GetUserId(User)!;
     private string BaseUrl => $"{Request.Scheme}://{Request.Host}";
@@ -65,7 +65,9 @@ public class AdminController(BankDb db, UserManager<User> users, BankService ban
         if (id == null) return View(new UserForm());
         var u = await users.FindByIdAsync(id);
         if (u == null || u.Id == Actor || await users.IsInRoleAsync(u, "Comercio")) return Forbid();
-        return View(new UserForm { Id = id, First = u.FirstName, Last = u.LastName, Document = u.Document, Email = u.Email ?? "", Name = u.UserName ?? "", Role = (await users.GetRolesAsync(u)).FirstOrDefault() ?? "" });
+        var form = mapper.Map<UserForm>(u);
+        form.Role = (await users.GetRolesAsync(u)).FirstOrDefault() ?? "";
+        return View(form);
     }
     [HttpPost]
     public async Task<IActionResult> UserForm(UserForm m)

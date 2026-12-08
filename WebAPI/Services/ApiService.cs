@@ -11,7 +11,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 namespace WebAPI.Services;
-public class ApiService(BankDb db, UserManager<User> users, SignInManager<User> signIn, BankService bank, IEmail email, IConfiguration config, IHttpContextAccessor http, ILogger<ApiService> logger)
+public class ApiService(AutoMapper.IMapper mapper, BankDb db, UserManager<User> users, SignInManager<User> signIn, BankService bank, IEmail email, IConfiguration config, IHttpContextAccessor http, ILogger<ApiService> logger)
 {
     private ClaimsPrincipal Principal => http.HttpContext!.User;
     private string Actor => users.GetUserId(Principal)!;
@@ -55,8 +55,15 @@ public class ApiService(BankDb db, UserManager<User> users, SignInManager<User> 
     }
     private static object LoanView(Loan l,User u)=>new {id=l.Id.ToString(),loanNumber=l.Number,clientId=u.Id,clientFullName=u.FirstName+" "+u.LastName,identification=u.Document,capitalAmount=l.Amount,annualInterestRate=l.Rate,termInMonths=l.Months,monthlyInstallment=l.MonthlyPayment,pendingAmount=l.Debt,status=l.IsActive?"Activo":"Completado",clientPaymentStatus=l.Installments.Any(x=>x.DueDate.Date<DateTime.UtcNow.Date&&x.Paid<x.Amount)?"En mora":"Al dia",l.CreatedAt,amortization=l.Installments.OrderBy(x=>x.Number).Select(x=>new {installmentNumber=x.Number,x.DueDate,installmentAmount=x.Amount,interestAmount=x.Interest,capitalAmount=x.Principal,pendingInstallmentAmount=x.Amount-x.Paid,paymentStatus=x.Paid==x.Amount?"Pagada":x.Paid>0?"Parcial":"Pendiente",isLate=x.DueDate.Date<DateTime.UtcNow.Date&&x.Paid<x.Amount})};
     private static object CardView(Card c,User u)=>new {id=c.Id.ToString(),maskedCardNumber="************"+c.Number[^4..],lastFourDigits=c.Number[^4..],clientId=u.Id,clientFullName=u.FirstName+" "+u.LastName,identification=u.Document,creditLimit=c.Limit,availableCredit=c.Limit-c.Debt,currentDebt=c.Debt,expirationDate=c.Expiration.ToString("MM/yy"),status=c.IsActive?"Activa":"Cancelada",c.CreatedAt,consumptions=c.Consumptions.OrderByDescending(x=>x.Id).Select(x=>new {id=x.Id.ToString(),date=x.CreatedAt,x.Amount,commerceName=x.Description,x.Status})};
-    private static object AccountView(Account a,User u)=>new {id=a.Id.ToString(),accountNumber=a.Number,clientId=u.Id,clientFullName=u.FirstName+" "+u.LastName,identification=u.Document,a.Balance,type=a.IsMain?"Principal":"Secundaria",status=a.IsActive?"Activa":"Cancelada",a.CreatedAt};
-    private static object CommerceView(Commerce c)=>new {c.Id,c.Name,description=c.Address,c.Email,phoneNumber=c.Phone,c.Rnc,c.IsActive};
+    private object AccountView(Account a,User u)
+    {
+        var dto=mapper.Map<AccountDto>(a);
+        dto.ClientId=u.Id;
+        dto.ClientFullName=u.FirstName+" "+u.LastName;
+        dto.Identification=u.Document;
+        return dto;
+    }
+    private object CommerceView(Commerce c)=>mapper.Map<CommerceDto>(c);
     private async Task UniqueCommerce(CommerceInput body,int? id)
     {
         var address=body.Email.ToLowerInvariant();if(await db.Commerces.AnyAsync(x=>x.Id!=id&&(x.Rnc==body.Rnc||x.Email.ToLower()==address)))throw new ApiError(409,"RNC o correo ya registrado.");
@@ -236,12 +243,12 @@ public class ApiService(BankDb db, UserManager<User> users, SignInManager<User> 
 
     public async Task<ApiResult> CreateCommerce(CommerceInput body)
     {
-        await UniqueCommerce(body,null);var c=new Commerce {Name=body.Name,Address=body.Description??"",Email=body.Email,Phone=body.PhoneNumber,Rnc=body.Rnc};db.Commerces.Add(c);await db.SaveChangesAsync();return Created(CommerceView(c));
+        await UniqueCommerce(body,null);var c=mapper.Map<Commerce>(body);db.Commerces.Add(c);await db.SaveChangesAsync();return Created(CommerceView(c));
     }
 
     public async Task<ApiResult> EditCommerce(int id, CommerceInput body)
     {
-        var c=await GetCommerce(id);await UniqueCommerce(body,id);c.Name=body.Name;c.Address=body.Description??"";c.Email=body.Email;c.Phone=body.PhoneNumber;c.Rnc=body.Rnc;await db.SaveChangesAsync();return Done();
+        var c=await GetCommerce(id);await UniqueCommerce(body,id);mapper.Map(body,c);await db.SaveChangesAsync();return Done();
     }
 
     public async Task<ApiResult> CommerceStatus(int id, StatusInput body)
