@@ -60,7 +60,7 @@ public class OperationService(BankDb db, IEmail email, ILogger<OperationService>
         {
             Move(account, amount, "DEBITO", message, "Rechazada");
             await db.SaveChangesAsync(); await tx.CommitAsync();
-            logger.LogInformation("Operacion {Kind} rechazada por {Actor}", kind, actor);
+            logger.LogWarning("Operacion {Kind} {Result} por {Actor}, monto {Amount}", kind, "Rechazada", actor, amount);
             throw new InvalidOperationException(message);
         }
         async Task Debit(Account account)
@@ -85,7 +85,7 @@ public class OperationService(BankDb db, IEmail email, ILogger<OperationService>
             if (!approved)
             {
                 await db.SaveChangesAsync(); await tx.CommitAsync();
-                logger.LogInformation("Avance rechazado por {Actor}", actor);
+                logger.LogWarning("Operacion Avance {Result} por {Actor}, monto {Amount}", "Rechazada", actor, amount);
                 throw new InvalidOperationException("Credito disponible insuficiente.");
             }
             card.Debt += total; target.Balance += amount;
@@ -141,7 +141,7 @@ public class OperationService(BankDb db, IEmail email, ILogger<OperationService>
             notices.Add((source.UserId, $"{kind} por RD$ {amount:N2}."));
         }
         await db.SaveChangesAsync(); await tx.CommitAsync();
-        logger.LogInformation("Operacion {Kind} aprobada por {Actor}", kind, actor);
+        logger.LogInformation("Operacion {Kind} {Result} por {Actor}, monto {Amount}", kind, "Aprobada", actor, amount);
         var sent = true;
         foreach (var notice in notices)
         {

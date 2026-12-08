@@ -190,7 +190,7 @@ public class BankService(BankDb db, UserManager<User> users, IEmail email, ILogg
         if (debt + total > await AverageDebt() && !confirm) return false;
         var loan = new Loan { UserId = id, Number = await Number(), Amount = amount, Rate = rate, Months = months, Debt = total, MonthlyPayment = schedule[0].Amount, Installments = schedule };
         db.Loans.Add(loan); main.Balance += amount; Move(main, amount, "CREDITO", "Desembolso de prestamo", actor);
-        await db.SaveChangesAsync(); await tx.CommitAsync(); logger.LogInformation("Prestamo creado por {Actor}", actor); return true;
+        await db.SaveChangesAsync(); await tx.CommitAsync(); logger.LogInformation("Prestamo creado por {Actor}, monto {Amount}, resultado {Result}", actor, amount, "Aprobado"); return true;
     }
     public async Task<bool> Rate(int id, decimal rate, string actor)
     {
@@ -214,7 +214,7 @@ public class BankService(BankDb db, UserManager<User> users, IEmail email, ILogg
         string number;
         do { number = string.Concat(Enumerable.Range(0, 16).Select(_ => RandomNumberGenerator.GetInt32(10).ToString())); } while (await db.Cards.AnyAsync(x => x.Number == number));
         var card = new Card { UserId = id, Number = number, Limit = limit, Expiration = DateTime.UtcNow.AddYears(3), CvcHash = Hash(RandomNumberGenerator.GetInt32(1000).ToString("D3")) };
-        db.Cards.Add(card); await db.SaveChangesAsync(); logger.LogInformation("Tarjeta asignada por {Actor}", actor);
+        db.Cards.Add(card); await db.SaveChangesAsync(); logger.LogInformation("Tarjeta asignada por {Actor}, limite {Limit}, tarjeta terminada en {LastFour}", actor, limit, number[^4..]);
         return await email.Send(user.Email!, "Nueva tarjeta", $"Tarjeta terminada en {number[^4..]}. Limite: {limit:N2}. Expiracion: {card.Expiration:MM/yy}.");
     }
     public async Task<bool> Limit(int id, decimal limit)
@@ -222,6 +222,7 @@ public class BankService(BankDb db, UserManager<User> users, IEmail email, ILogg
         Amount(limit); var card = await db.Cards.FindAsync(id);
         Check(card != null && card.IsActive && limit > 0 && limit >= card.Debt, "El limite no puede ser menor que la deuda.");
         card!.Limit = limit; await db.SaveChangesAsync();
+        logger.LogInformation("Limite de tarjeta actualizado a {Limit}, tarjeta terminada en {LastFour}", limit, card.Number[^4..]);
         var user = await users.FindByIdAsync(card.UserId);
         return await email.Send(user!.Email!, "Limite actualizado", $"Tarjeta terminada en {card.Number[^4..]}. Nuevo limite: {limit:N2}.");
     }

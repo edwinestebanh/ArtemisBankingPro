@@ -18,7 +18,14 @@ using WebAPI.Services;
 var builder=WebApplication.CreateBuilder(args);
 var key=builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("Configure Jwt:Key con user-secrets.");
 if(Encoding.UTF8.GetByteCount(key)<32)throw new InvalidOperationException("Jwt:Key requiere al menos 32 bytes.");
-builder.Host.UseSerilog((context,config)=>config.MinimumLevel.Information().MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command",Serilog.Events.LogEventLevel.Warning).WriteTo.Console());
+builder.Host.UseSerilog((context, config) => config
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.Hosting.Lifetime", Serilog.Events.LogEventLevel.Information)
+    .MinimumLevel.Override("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", Serilog.Events.LogEventLevel.Fatal)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", Serilog.Events.LogEventLevel.Fatal)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] {Message:lj} | Usuario={UserId} Rol={Role} Correlacion={CorrelationId} Accion={Endpoint}{NewLine}"));
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
@@ -51,6 +58,9 @@ builder.Services.AddSwaggerGen(options=>
 });
 builder.Services.AddAutoMapper(cfg => { cfg.LicenseKey = builder.Configuration["AutoMapper:LicenseKey"]; }, typeof(Application.Models.BankProfile));
 var app=builder.Build();
-app.UseExceptionHandler();app.UseStatusCodePages();app.UseSerilogRequestLogging();
+app.UseExceptionHandler();app.UseStatusCodePages();
 if(app.Environment.IsDevelopment()){app.UseSwagger();app.UseSwaggerUI();using var scope=app.Services.CreateScope();var db=scope.ServiceProvider.GetRequiredService<BankDb>();await db.Database.MigrateAsync();var password=app.Configuration["Seed:Password"];if(!string.IsNullOrWhiteSpace(password))await Seed.Run(scope.ServiceProvider,password);}
-app.UseAuthentication();app.UseAuthorization();app.MapControllers();app.Run();
+app.UseRouting();
+app.UseAuthentication();
+app.UseMiddleware<Infrastructure.Audit>();
+app.UseAuthorization();app.MapControllers();app.Run();

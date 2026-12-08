@@ -50,7 +50,7 @@ public class PortalController(BankDb db, OperationService operations) : Controll
     {
         if (!ModelState.IsValid) { TempData["Error"] = "Datos invalidos."; return RedirectToAction(nameof(Index)); }
         try { TempData["Message"] = await operations.Execute(form, Actor, Cashier); }
-        catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
+        catch (InvalidOperationException ex) { HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PortalController>>().LogWarning("Operacion del portal rechazada por una regla de negocio."); TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Index));
     }
     [Authorize(Roles = "Cliente")]
@@ -59,14 +59,14 @@ public class PortalController(BankDb db, OperationService operations) : Controll
     public async Task<IActionResult> Add(string number)
     {
         try { await operations.AddBeneficiary(Actor, number); TempData["Message"] = "Beneficiario agregado."; }
-        catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
+        catch (InvalidOperationException ex) { HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PortalController>>().LogWarning("Operacion del portal rechazada por una regla de negocio."); TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Beneficiaries));
     }
     [Authorize(Roles = "Cliente"), HttpPost]
     public async Task<IActionResult> Remove(int id)
     {
         try { await operations.RemoveBeneficiary(Actor, id); TempData["Message"] = "Beneficiario eliminado."; }
-        catch (InvalidOperationException ex) { TempData["Error"] = ex.Message; }
+        catch (InvalidOperationException ex) { HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PortalController>>().LogWarning("Operacion del portal rechazada por una regla de negocio."); TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Beneficiaries));
     }
     [Authorize(Roles = "Cliente")]
