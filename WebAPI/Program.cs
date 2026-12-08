@@ -26,9 +26,9 @@ builder.Services.AddPersistence(builder.Configuration.GetConnectionString("Bank"
 builder.Services.AddScoped(typeof(IRepository<>),typeof(Repository<>));
 builder.Services.AddScoped<IEmail,Email>();
 builder.Services.AddScoped<BankService>();
-builder.Services.AddScoped<ApiService>();
+builder.Services.AddScoped<IApiService,ApiService>();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddMediatR(cfg=>{cfg.RegisterServicesFromAssemblyContaining<ApiService>();cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));});
+builder.Services.AddMediatR(cfg=>{cfg.RegisterServicesFromAssemblyContaining<Application.Services.LoginCommandHandler>();cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));});
 builder.Services.AddTransient(typeof(IValidator<>),typeof(ApiValidator<>));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options=>
 {

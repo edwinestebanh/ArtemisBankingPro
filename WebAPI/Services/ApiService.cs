@@ -11,7 +11,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 namespace WebAPI.Services;
-public class ApiService(AutoMapper.IMapper mapper, BankDb db, UserManager<User> users, SignInManager<User> signIn, BankService bank, IEmail email, IConfiguration config, IHttpContextAccessor http, ILogger<ApiService> logger)
+public class ApiService(AutoMapper.IMapper mapper, BankDb db, UserManager<User> users, SignInManager<User> signIn, BankService bank, IEmail email, IConfiguration config, IHttpContextAccessor http, ILogger<ApiService> logger) : IApiService
 {
     private ClaimsPrincipal Principal => http.HttpContext!.User;
     private string Actor => users.GetUserId(Principal)!;
